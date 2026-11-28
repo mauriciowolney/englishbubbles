@@ -310,6 +310,29 @@ button { cursor: pointer; }
   :root:not([data-theme="light"]) .brand-name { --tb-film: .1; --tb-sheen: .16; --tb-glow: .65; --tb-rim: 1; --tb-hi: .9; --tb-lo: .55; }
 }
 html.tb-on .brand-name i { opacity: 0; }
+/* the deeper shade of a letter's colours (rims, shadows): mixed with a dark ink on light backgrounds, kept as is on dark */
+.brand-name { --tb-dk: #1b1446; --tb-dk-a: 30%; --tb-shc: #2a2466; }
+:root[data-theme="dark"] .brand-name { --tb-dk-a: 0%; --tb-shc: #04030f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand-name { --tb-dk-a: 0%; --tb-shc: #04030f; } }
+.tbub .d1 { stop-color: color-mix(in srgb, var(--g1), var(--tb-dk) var(--tb-dk-a)); }
+.tbub .d2 { stop-color: color-mix(in srgb, var(--g2), var(--tb-dk) var(--tb-dk-a)); }
+.tbub :is(.tj-shadow, .tg-shadow) text { fill: var(--tb-shc); }
+.tbub :is(.tj-glint, .tg-glint) { fill: #fff; }
+/* "jelly": glossy candy letters */
+.tbub .tj-shadow { opacity: var(--tj-shadow); } .tbub .tj-body { opacity: var(--tj-body); } .tbub .tj-glow { opacity: var(--tj-glow); }
+.tbub .tj-shade { opacity: var(--tj-shade); } .tbub .tj-rim { opacity: var(--tj-rim); } .tbub .tj-glint { opacity: var(--tj-glint); }
+.tbub .gl1 { stop-color: #fff; stop-opacity: var(--tj-gloss); } .tbub .gl2 { stop-color: #fff; stop-opacity: calc(var(--tj-gloss) * .15); }
+.brand-name { --tj-shadow: .28; --tj-body: .94; --tj-glow: .35; --tj-shade: .2; --tj-gloss: .9; --tj-rim: .8; --tj-glint: 1; }
+:root[data-theme="dark"] .brand-name { --tj-shadow: .55; --tj-body: .9; --tj-glow: .3; --tj-shade: .22; --tj-gloss: .75; --tj-rim: .55; --tj-glint: .95; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand-name { --tj-shadow: .55; --tj-body: .9; --tj-glow: .3; --tj-shade: .22; --tj-gloss: .75; --tj-rim: .55; --tj-glint: .95; } }
+/* "glass": a refined soap bubble, white marks inside the letter */
+.tbub .tg-shadow { opacity: var(--tg-shadow); } .tbub .tg-film { opacity: var(--tg-film); } .tbub .tg-iris { opacity: var(--tg-iris); }
+.tbub .tg-glow { opacity: var(--tg-glow); } .tbub .tg-rim { opacity: var(--tg-rim); } .tbub .tg-glint { opacity: var(--tg-glint); }
+.tbub .ir1, .tbub .ir5 { stop-color: #ff9fd8; } .tbub .ir2 { stop-color: #fff2a6; } .tbub .ir3 { stop-color: #a4f4ff; } .tbub .ir4 { stop-color: #c9adff; }
+.tbub.tb-glass { --tb-hi: var(--tg-hi); --tb-lo: var(--tg-lo); }
+.brand-name { --tg-shadow: .22; --tg-film: .3; --tg-iris: .35; --tg-glow: .85; --tg-rim: 1; --tg-hi: .95; --tg-lo: .6; --tg-glint: 1; }
+:root[data-theme="dark"] .brand-name { --tg-shadow: .5; --tg-film: .16; --tg-iris: .2; --tg-glow: .7; --tg-rim: 1; --tg-hi: .9; --tg-lo: .5; --tg-glint: .95; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand-name { --tg-shadow: .5; --tg-film: .16; --tg-iris: .2; --tg-glow: .7; --tg-rim: 1; --tg-hi: .9; --tg-lo: .5; --tg-glint: .95; } }
 /* the subtitle under the name (2026-11-26, the user) */
 .tagline { margin: 2px 0 0; font-size: 1.05rem; font-weight: 500; color: var(--ink-soft); text-align: center; letter-spacing: .01em; }
 .brand:focus-visible { outline: 2px solid var(--underline); outline-offset: 4px; }
@@ -346,11 +369,12 @@ html.tb-on .brand-name i { opacity: 0; }
   appearance: none; display: inline-flex; align-items: center; gap: 6px;
   height: 38px; padding: 0 14px 0 11px; border-radius: 999px; border: 0;
   font-size: .9rem; font-weight: 600; letter-spacing: .01em; color: #fff;
-  background: linear-gradient(135deg, #6c8dff, #b46cf0 60%, #f0679f);
-  box-shadow: 0 3px 9px rgba(150,90,220,.22), inset 0 1px 0 rgba(255,255,255,.4);
+  /* two close violets, like the level pills' gradients (2026-11-28, the user: the old blue-purple-pink was too strong) */
+  background: linear-gradient(135deg, #8b84f6, #6f66f0);
+  box-shadow: 0 3px 9px rgba(108,99,240,.22), inset 0 1px 0 rgba(255,255,255,.35);
   transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease;
 }
-@media (hover: hover) and (pointer: fine) { .pill:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(150,90,220,.3), inset 0 1px 0 rgba(255,255,255,.4); } }
+@media (hover: hover) and (pointer: fine) { .pill:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(108,99,240,.3), inset 0 1px 0 rgba(255,255,255,.35); } }
 .pill:active { transform: scale(.95); }
 
 /* The header slides down in from the top when a page arrives (html.eb-arrive, set in <head>, removed when the slide
@@ -492,6 +516,9 @@ main { width: min(1120px, 100%); margin: 0 auto; padding: 0 18px 24px; }
 .hero-go > .pill { margin-top: 8px; }
 .hero-go .pill { height: 33px; padding: 0 14px 0 11px; font-size: .88rem; gap: 6px; }
 .hero-go .pill svg { width: 17px; height: 17px; }
+/* "· optional" in lighter letters (2026-11-28, the user: installing is optional) */
+.pill-opt { font-size: .9em; font-weight: 400; opacity: .8; white-space: nowrap; }
+@media (max-width: 345px) { .pill-long { display: none; } }   /* "Install · optional": Share keeps its place beside it */
 
 /* Continue looked like the practice chips (2026-11-17; the chips were removed 2026-11-22): one line, "Continue" then
    the game's name, the game's colour only on the small dot and the play arrow. */
@@ -1178,6 +1205,8 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
    repeating animation (floating, the turning film). One-off animations (feedback, windows) and sounds stay. */
 html.eb-lite .sky { display: none !important; }
 html.eb-lite *, html.eb-lite *::before, html.eb-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* matching rounds: lite.js gives row i of both columns the same height; each bubble sits in the middle of its row */
+html.eb-lite .mboard .mcol > .mslot { align-items: center; }
 /* (the menu's own light-mode rules, for its cards and hero bubbles, are in src/css/30-cards.css) */
 
 /* the note shown once when light mode turns itself on */
@@ -1221,7 +1250,7 @@ html.eb-lite *, html.eb-lite *::before, html.eb-lite *::after { -webkit-backdrop
         <!-- shown only where the app can be installed and isn't yet (20-pwa.js) -->
         <button type="button" class="pill" id="installbtn" hidden title="Install the app on this phone · Instalar o app">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          <span><span class="l-en" lang="en">Install the app</span><span class="l-pt" lang="pt-BR">Instalar o app</span></span>
+          <span><span class="l-en" lang="en">Install<span class="pill-long"> the app</span><small class="pill-opt"> · optional</small></span><span class="l-pt" lang="pt-BR">Instalar<span class="pill-long"> o app</span><small class="pill-opt"> · opcional</small></span></span>
         </button>
         <!-- Share (2026-11-27, the user): the phone's share menu, or the link copied on a computer (donate.js share) -->
         <button type="button" class="sharebtn" id="sharebtn">
@@ -1278,7 +1307,7 @@ html.eb-lite *, html.eb-lite *::before, html.eb-lite *::after { -webkit-backdrop
 
 <footer class="foot">
   <p class="foot-row"><span class="foot-ok" id="offline-ok"><span class="l-en" lang="en">Works offline</span><span class="l-pt" lang="pt-BR">Funciona sem internet</span></span>
-     <button type="button" class="linkbtn" id="helplink"><span class="l-en" lang="en">How to install</span><span class="l-pt" lang="pt-BR">Como instalar</span></button>
+     <button type="button" class="linkbtn" id="helplink"><span class="l-en" lang="en">How to install (optional)</span><span class="l-pt" lang="pt-BR">Como instalar (opcional)</span></button>
      <!-- always shown (2026-11-26, the user) -->
      <button type="button" class="linkbtn donlink" id="donlink"><span aria-hidden="true">♥</span> <span class="l-en" lang="en">Support the app</span><span class="l-pt" lang="pt-BR">Apoie o app</span></button>
      <!-- report a mistake: the user's Google Form, details filled in (donate.js report(); 2026-11-27) -->
@@ -1316,7 +1345,7 @@ html.eb-lite *, html.eb-lite *::before, html.eb-lite *::after { -webkit-backdrop
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="veil" aria-hidden="true"></div>
 
-<script>const APP = {"name":"English Bubbles","version":"3e1ee42c85","built":"2026-11-27 11:15","games":[{"id":"verb-bubbles","title":"Be, Do or Modal?","category":"grammar","levels":["A1","A2"],"hue":337,"bubbles":["is","does","can","were","should"],"en":"Be, do and modals: drop the right word into the gap.","pt":"Be, do e modais: arraste a palavra certa para a lacuna.","added":"2026-11-08"},{"id":"there-or-have","title":"There is or Have?","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":220,"bubbles":["there is","has","there are","have","there was","there were","there will be","there shouldn't be"],"en":"There is or have? Drag the right words into the gap.","pt":"There is ou have? Arraste as palavras certas para a lacuna.","added":"2026-11-17"},{"id":"questions","title":"Wh- Questions","category":"grammar","levels":["A1","A2","B1"],"hue":287,"bubbles":["what","where","who","how many","why","when","which"],"en":"Build wh- questions word by word, then match them with their answers.","pt":"Monte perguntas com wh- palavra por palavra e ligue às respostas.","added":"2026-11-17"},{"id":"irregular-past","title":"Irregular Past","category":"grammar","levels":["A1","A2","B1"],"hue":21,"bubbles":["bought","saw","took","went","didn't go","didn't buy","didn't see","didn't take"],"en":"Pair irregular past verbs with their negatives, then fill short texts.","pt":"Ligue verbos irregulares no passado às negativas e complete textos.","added":"2026-11-17"},{"id":"conditionals","title":"Conditionals","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":158,"bubbles":["if","would","would have","had","will","If I were you"],"en":"Build if-sentences word by word, from zero to mixed conditionals.","pt":"Monte frases com if, palavra por palavra.","added":"2026-11-08"},{"id":"pronouns","title":"Pronouns","category":"grammar","levels":["A1","A2"],"hue":188,"bubbles":["she","me","their","it","mine"],"en":"I, me, my or mine? Drag the right pronoun into the gap.","pt":"I, me, my ou mine? Arraste o pronome certo para a lacuna.","added":"2026-11-17"},{"id":"articles","title":"A, An or The?","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":37,"bubbles":["a","an","the","an hour","the best","once a day","an idea"],"en":"A, an, the or nothing? Tap the gaps in short texts until they sound right.","pt":"A, an, the ou nada? Toque nas lacunas de textos curtos até soarem certo.","added":"2026-11-17"},{"id":"verb-wheel","title":"Verb Wheel","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":337,"bubbles":["I go","I went","I'll go","I've gone","I'd go","I should go","I used to go","I've been going"],"en":"Spin a verb through every tense, then use the right one in sentences.","pt":"Gire um verbo por todos os tempos e use o certo em frases.","added":"2026-11-17"},{"id":"comparatives","title":"Bigger, Better, Best","category":"grammar","levels":["A1","A2","B1+"],"hue":172,"bubbles":["bigger","more","the best","worse","tallest","the biggest","the most"],"en":"Comparatives and superlatives: tap each adjective to the right form.","pt":"Comparativos e superlativos: toque no adjetivo até a forma certa.","added":"2026-11-17"},{"id":"present-perfect","title":"Perfect or Past?","category":"grammar","levels":["A2","B1","B2+"],"hue":228,"bubbles":["have been","already","yesterday","went","has","have gone","yet","ever"],"en":"Present perfect or past simple? Switch have / has on or off.","pt":"Present perfect ou past simple? Ligue ou desligue o have / has.","added":"2026-11-08"},{"id":"linking-words","title":"Linking Words","category":"grammar","levels":["A2","B1","B2+"],"hue":287,"bubbles":["but","however","so","although","because"],"en":"And, but, although, however: join ideas the natural way.","pt":"And, but, although, however: ligue ideias com naturalidade.","added":"2026-11-08"},{"id":"prepositions","title":"Prepositions","category":"grammar","levels":["A1","A2"],"hue":158,"bubbles":["in","on","at","for","to","by","from","of"],"en":"In, on, at, to, for: the prepositions Portuguese speakers mix up.","pt":"In, on, at, to, for: as preposições que mais confundem.","added":"2026-11-17"},{"id":"gerund-infinitive","title":"Doing or To Do?","category":"grammar","levels":["A2","B1","B2+"],"hue":30,"bubbles":["I love playing","I want to play","Learning is great","you have to go","you learn by doing","he needs to study"],"en":"To + verb or verb + -ing? Fix the verbs in short texts.","pt":"To + verbo ou verbo + -ing? Corrija os verbos em textos curtos.","added":"2026-11-08"},{"id":"core-words","title":"Core Vocabulary","category":"vocabulary","levels":[],"hue":220,"bubbles":["know","often","enough","however","reach"],"en":"Test the most common English words you know, then practise the rest.","pt":"Teste as palavras mais comuns do inglês e pratique as que faltam.","added":"2026-11-17"},{"id":"false-friends","title":"False Friends","category":"vocabulary","levels":["A2","B1+"],"hue":337,"bubbles":["pretend","actually","push","parents","library"],"en":"Words that look like Portuguese but mean something else.","pt":"Palavras que parecem português, mas significam outra coisa.","added":"2026-11-17"},{"id":"phrasal-verbs","title":"Phrasal Verbs","category":"vocabulary","levels":["A2","B1+"],"hue":165,"bubbles":["give up","look after","turn off","run out","get on"],"en":"Make phrasal verbs, match their meanings, use them in sentences.","pt":"Forme phrasal verbs, ligue aos significados e use em frases.","added":"2026-11-08"},{"id":"word-families","title":"Word Families","category":"vocabulary","levels":["B1+"],"hue":30,"bubbles":["act","actor","action","active","actively"],"en":"Verb, noun, adjective, adverb: sort a word family, then fill the gaps.","pt":"Verbo, substantivo, adjetivo, advérbio: separe a família e complete.","added":"2026-11-17"},{"id":"idioms","title":"English Idioms","category":"vocabulary","levels":["B1","B2+"],"hue":250,"bubbles":["break the ice","piece of cake","spill the beans","on cloud nine"],"en":"Match idioms with their meanings, then put them in sentences.","pt":"Ligue expressões idiomáticas aos significados e complete frases.","added":"2026-11-08"},{"id":"stressed-syllables","title":"Stressed Syllables","category":"pronunciation","levels":[],"hue":287,"bubbles":["NAtion","reCORD","HOspital","MUsic","FAmily"],"en":"Words you already know, said with the right stress.","pt":"Palavras que você já conhece, com a sílaba tônica certa.","added":"2026-11-08"},{"id":"silent-letters","title":"Silent Letters","category":"pronunciation","levels":[],"hue":175,"bubbles":["know","climb","island","hour","listen"],"en":"Know, climb, island: find the letters English doesn't say.","pt":"Know, climb, island: encontre as letras que não se pronunciam.","added":"2026-11-17"}]};</script>
+<script>const APP = {"name":"English Bubbles","version":"4abb4472e0","built":"2026-11-28 17:57","games":[{"id":"verb-bubbles","title":"Be, Do or Modal?","category":"grammar","levels":["A1","A2"],"hue":337,"bubbles":["is","does","can","were","should"],"en":"Be, do and modals: drop the right word into the gap.","pt":"Be, do e modais: arraste a palavra certa para a lacuna.","added":"2026-11-08"},{"id":"there-or-have","title":"There is or Have?","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":220,"bubbles":["there is","has","there are","have","there was","there were","there will be","there shouldn't be"],"en":"There is or have? Drag the right words into the gap.","pt":"There is ou have? Arraste as palavras certas para a lacuna.","added":"2026-11-17"},{"id":"questions","title":"Wh- Questions","category":"grammar","levels":["A1","A2","B1"],"hue":287,"bubbles":["what","where","who","how many","why","when","which"],"en":"Build wh- questions word by word, then match them with their answers.","pt":"Monte perguntas com wh- palavra por palavra e ligue às respostas.","added":"2026-11-17"},{"id":"irregular-past","title":"Irregular Past","category":"grammar","levels":["A1","A2","B1"],"hue":21,"bubbles":["bought","saw","took","went","didn't go","didn't buy","didn't see","didn't take"],"en":"Pair irregular past verbs with their negatives, then fill short texts.","pt":"Ligue verbos irregulares no passado às negativas e complete textos.","added":"2026-11-17"},{"id":"conditionals","title":"Conditionals","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":158,"bubbles":["if","would","would have","had","will","If I were you"],"en":"Build if-sentences word by word, from zero to mixed conditionals.","pt":"Monte frases com if, palavra por palavra.","added":"2026-11-08"},{"id":"pronouns","title":"Pronouns","category":"grammar","levels":["A1","A2"],"hue":188,"bubbles":["she","me","their","it","mine"],"en":"I, me, my or mine? Drag the right pronoun into the gap.","pt":"I, me, my ou mine? Arraste o pronome certo para a lacuna.","added":"2026-11-17"},{"id":"articles","title":"A, An or The?","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":37,"bubbles":["a","an","the","an hour","the best","once a day","an idea"],"en":"A, an, the or nothing? Tap the gaps in short texts until they sound right.","pt":"A, an, the ou nada? Toque nas lacunas de textos curtos até soarem certo.","added":"2026-11-17"},{"id":"verb-wheel","title":"Verb Wheel","category":"grammar","levels":["A1","A2","B1","B2+"],"hue":337,"bubbles":["I go","I went","I'll go","I've gone","I'd go","I should go","I used to go","I've been going"],"en":"Spin a verb through every tense, then use the right one in sentences.","pt":"Gire um verbo por todos os tempos e use o certo em frases.","added":"2026-11-17"},{"id":"comparatives","title":"Bigger, Better, Best","category":"grammar","levels":["A1","A2","B1+"],"hue":172,"bubbles":["bigger","more","the best","worse","tallest","the biggest","the most"],"en":"Comparatives and superlatives: tap each adjective to the right form.","pt":"Comparativos e superlativos: toque no adjetivo até a forma certa.","added":"2026-11-17"},{"id":"present-perfect","title":"Perfect or Past?","category":"grammar","levels":["A2","B1","B2+"],"hue":228,"bubbles":["have been","already","yesterday","went","has","have gone","yet","ever"],"en":"Present perfect or past simple? Switch have / has on or off.","pt":"Present perfect ou past simple? Ligue ou desligue o have / has.","added":"2026-11-08"},{"id":"linking-words","title":"Linking Words","category":"grammar","levels":["A2","B1","B2+"],"hue":287,"bubbles":["but","however","so","although","because"],"en":"And, but, although, however: join ideas the natural way.","pt":"And, but, although, however: ligue ideias com naturalidade.","added":"2026-11-08"},{"id":"prepositions","title":"Prepositions","category":"grammar","levels":["A1","A2"],"hue":158,"bubbles":["in","on","at","for","to","by","from","of"],"en":"In, on, at, to, for: the prepositions Portuguese speakers mix up.","pt":"In, on, at, to, for: as preposições que mais confundem.","added":"2026-11-17"},{"id":"gerund-infinitive","title":"Doing or To Do?","category":"grammar","levels":["A2","B1","B2+"],"hue":30,"bubbles":["I love playing","I want to play","Learning is great","you have to go","you learn by doing","he needs to study"],"en":"To + verb or verb + -ing? Fix the verbs in short texts.","pt":"To + verbo ou verbo + -ing? Corrija os verbos em textos curtos.","added":"2026-11-08"},{"id":"core-words","title":"Core Vocabulary","category":"vocabulary","levels":[],"hue":220,"bubbles":["know","often","enough","however","reach"],"en":"Test the most common English words you know, then practise the rest.","pt":"Teste as palavras mais comuns do inglês e pratique as que faltam.","added":"2026-11-17"},{"id":"false-friends","title":"False Friends","category":"vocabulary","levels":["A2","B1+"],"hue":337,"bubbles":["pretend","actually","push","parents","library"],"en":"Words that look like Portuguese but mean something else.","pt":"Palavras que parecem português, mas significam outra coisa.","added":"2026-11-17"},{"id":"phrasal-verbs","title":"Phrasal Verbs","category":"vocabulary","levels":["A2","B1+"],"hue":165,"bubbles":["give up","look after","turn off","run out","get on"],"en":"Make phrasal verbs, match their meanings, use them in sentences.","pt":"Forme phrasal verbs, ligue aos significados e use em frases.","added":"2026-11-08"},{"id":"word-families","title":"Word Families","category":"vocabulary","levels":["B1+"],"hue":30,"bubbles":["act","actor","action","active","actively"],"en":"Verb, noun, adjective, adverb: sort a word family, then fill the gaps.","pt":"Verbo, substantivo, adjetivo, advérbio: separe a família e complete.","added":"2026-11-17"},{"id":"idioms","title":"English Idioms","category":"vocabulary","levels":["B1","B2+"],"hue":250,"bubbles":["break the ice","piece of cake","spill the beans","on cloud nine"],"en":"Match idioms with their meanings, then put them in sentences.","pt":"Ligue expressões idiomáticas aos significados e complete frases.","added":"2026-11-08"},{"id":"stressed-syllables","title":"Stressed Syllables","category":"pronunciation","levels":[],"hue":287,"bubbles":["NAtion","reCORD","HOspital","MUsic","FAmily"],"en":"Words you already know, said with the right stress.","pt":"Palavras que você já conhece, com a sílaba tônica certa.","added":"2026-11-08"},{"id":"silent-letters","title":"Silent Letters","category":"pronunciation","levels":[],"hue":175,"bubbles":["know","climb","island","hour","listen"],"en":"Know, climb, island: find the letters English doesn't say.","pt":"Know, climb, island: encontre as letras que não se pronunciam.","added":"2026-11-17"}]};</script>
 <script>
 /* 00-util.js — small helpers shared by the menu's scripts: $, saved data (store / load never throw), esc, dates.
    The menu's saved keys all start with "eb-"; each game's keys start with "eb:<game id>:" (src/inject/game-head.html). */
@@ -1568,24 +1597,25 @@ function sndBleep() {
   o.connect(g); g.connect(masterGain(a)); o.start(t); o.stop(t + BLEEP_SECS + .02);
 }
 
-// 05-title.js — each letter of "Bubbles" in the title is ONE soap bubble in the shape of the letter (2026-11-25, the
+// 05-title.js — each letter of "Bubbles" in the title is drawn as a bubble in the shape of the letter (2026-11-25, the
 // user: like the games' soap bubbles; a first try that filled the letters with many little bubbles was rejected).
 // The text letters stay in the page (same size and place, so nothing moves, and the name still shows without this
-// script); once drawn, html.tb-on hides them and an SVG on top draws each letter, in the same font, as a bubble:
-//   1. the film: almost clear, the letter's own two colours (--g1 / --g2, 10-dock.css) faint, plus a white sheen;
-//   2. the inner glow: the letter's colour glowing just inside its edge (a wide blurred outline, cut to the letter);
-//   3. the rim: a thin outline in the letter's colours;
-//   4. the white marks: a shine along the top-left edges (the letter minus itself moved down-right), strongest at the
-//      letter's top left, and a small fainter one at its bottom right, like the games' shine spot and streak.
-// The look's strengths are CSS variables (.brand-name --tb-*), light and dark. Redrawn when the font arrives and when
-// the title's size changes (phones have smaller titles). Runs before 10-menu.js, so it is drawn before the header
-// slides in (startArrival waits for the font too).
+// script); once drawn, html.tb-on hides them and an SVG on top draws each letter, in the same font.
+// STYLES (.brand-name data-tb, else TITLE_STYLE):
+//   "soap"  (2026-11-25) almost clear film + white sheen, inner glow, thin rim, white marks ON the top-left edges.
+//           On bright backgrounds those white edge marks melted into the page and the letters looked thinner
+//           (2026-11-28, the user), so two alternatives were drawn:
+//   "jelly" glossy candy: the letter's colours almost solid, a deeper rim, a soft shadow under the word (it stands off
+//           any background), a gloss band just INSIDE the top edges, a round glint.
+//   "glass" a refined soap bubble: still see-through (film + a faint rainbow sheen), the colour glowing inside the
+//           edge, a stronger rim in a deeper shade, the white marks moved INSIDE the letter (the outline stays
+//           coloured), a round glint and a light shadow.
+// Strengths are CSS variables in 10-dock.css (.brand-name --tb-* / --tj-* / --tg-*), light and dark. Redrawn when
+// the font arrives and when the title's size changes. Runs before 10-menu.js, so it is drawn before the header slides.
+const TITLE_STYLE = "jelly";   // the user's choice, 2026-11-28
 const TB = (() => {
-  const b = document.querySelector(".brand-name b");
   const NS = "http://www.w3.org/2000/svg";
-  const P = 6;                         // room around the word (CSS px), for the glow
-  let key = "", svg = null;
-
+  const P = 8;                         // room around the word (CSS px), for the glow and the shadow
   function el(name, attrs, parent) {
     const e = document.createElementNS(NS, name);
     for (const a in attrs) e.setAttribute(a, attrs[a]);
@@ -1593,117 +1623,186 @@ const TB = (() => {
     return e;
   }
   const r2 = (v) => Math.round(v * 100) / 100;
+  let uid = 0;
 
-  function build(force) {
-    if (!b) return;
+  // a point well inside the letter near (tx, ty) (fractions of its ink box), at least r from any edge: for the glint
+  function glintAt(t, font, fs, tx, ty, r) {
+    const w = Math.ceil(t.x1 - t.x0) + 4, h = Math.ceil(t.y1 - t.y0) + 4;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.font = font; g.fillStyle = "#000";
+    g.fillText(t.ch, t.x - t.x0 + 2, t.base - t.y0 + 2);
+    const d = g.getImageData(0, 0, w, h).data;
+    const on = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 140; };
+    const ok = (x, y) => { if (!on(x, y)) return false; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; if (!on(x + Math.cos(a) * r, y + Math.sin(a) * r)) return false; } return true; };
+    const gx = (w - 4) * tx + 2, gy = (h - 4) * ty + 2, step = Math.max(1, fs * .015);
+    let best = null, bd = 1e9;
+    for (let y = 2; y < h - 2; y += step) for (let x = 2; x < w - 2; x += step) {
+      const dd = (x - gx) ** 2 + (y - gy) ** 2 * 1.4;
+      if (dd < bd && ok(x, y)) { bd = dd; best = [x, y]; }
+    }
+    return best && [t.x0 - 2 + best[0], t.y0 - 2 + best[1]];
+  }
+
+  function build(b, force) {
     const box = b.getBoundingClientRect();
     const W = box.width, H = box.height;
     if (!W || !H) return;
+    const host = b.closest(".brand-name"), style = (host && host.dataset.tb) || TITLE_STYLE;
     const cs = getComputedStyle(b), fs = parseFloat(cs.fontSize);
-    const k = W.toFixed(1) + "|" + fs;
-    if (!force && k === key) return;
-    key = k;
+    const k = W.toFixed(1) + "|" + fs + "|" + style;
+    if (!force && k === b.__tbKey) return;
+    b.__tbKey = k;
+    const id = "tb" + (++uid) + "-";
     const letters = [...b.querySelectorAll("i")];
-    // where the baseline is, inside <b>
     const probe = document.createElement("span");
     probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
     b.appendChild(probe);
     const base = probe.getBoundingClientRect().top - box.top;
     probe.remove();
-    // each letter: its x, and its ink box (measured in the same font on a canvas)
     const font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
     const cx = document.createElement("canvas").getContext("2d");
     cx.font = font;
     const L = letters.map((l) => {
       const x = l.getBoundingClientRect().left - box.left, m = cx.measureText(l.textContent);
-      return { ch: l.textContent, cls: l.className, x,
+      return { ch: l.textContent, cls: l.className, x, base,
         x0: x - m.actualBoundingBoxLeft, x1: x + m.actualBoundingBoxRight,
         y0: base - m.actualBoundingBoxAscent, y1: base + m.actualBoundingBoxDescent };
     });
 
-    if (svg) svg.remove();
-    svg = el("svg", { class: "tbub", "aria-hidden": "true", viewBox: `${-P} ${-P} ${r2(W + 2 * P)} ${r2(H + 2 * P)}` });
+    if (b.__tbSvg) b.__tbSvg.remove();
+    const svg = el("svg", { class: "tbub tb-" + style, "aria-hidden": "true", viewBox: `${-P} ${-P} ${r2(W + 2 * P)} ${r2(H + 2 * P)}` });
+    b.__tbSvg = svg;
     svg.style.cssText = `left:${-P}px;top:${-P}px;width:${W + 2 * P}px;height:${H + 2 * P}px;font:${font}`;
     const defs = el("defs", {}, svg);
     const word = (parent, attrs) => L.map((t) => { const e = el("text", Object.assign({ x: r2(t.x), y: r2(base) }, attrs || {}), parent); e.textContent = t.ch; return e; });
     const box2 = { x: -P, y: -P, width: r2(W + 2 * P), height: r2(H + 2 * P) };
+    const U = (n) => `url(#${id}${n})`;
 
-    // the letters' colours: per letter, the old 160deg text gradient across its ink box
+    // per letter: its two colours along the old 160deg text gradient (g), and the same deeper (d)
     L.forEach((t, n) => {
       const a = 160 * Math.PI / 180, sx = Math.sin(a), sy = -Math.cos(a), w = t.x1 - t.x0, h = t.y1 - t.y0;
       const len = Math.abs(w * sx) + Math.abs(h * sy), mx = (t.x0 + t.x1) / 2, my = (t.y0 + t.y1) / 2;
-      const lg = el("linearGradient", { id: "tb-g" + n, class: t.cls, gradientUnits: "userSpaceOnUse",
-        x1: r2(mx - sx * len / 2), y1: r2(my - sy * len / 2), x2: r2(mx + sx * len / 2), y2: r2(my + sy * len / 2) }, defs);
-      el("stop", { offset: "0", class: "s1" }, lg);
-      el("stop", { offset: "1", class: "s2" }, lg);
+      ["g", "d"].forEach((kind) => {
+        const lg = el("linearGradient", { id: id + kind + n, class: t.cls, gradientUnits: "userSpaceOnUse",
+          x1: r2(mx - sx * len / 2), y1: r2(my - sy * len / 2), x2: r2(mx + sx * len / 2), y2: r2(my + sy * len / 2) }, defs);
+        el("stop", { offset: "0", class: kind === "g" ? "s1" : "d1" }, lg);
+        el("stop", { offset: "1", class: kind === "g" ? "s2" : "d2" }, lg);
+      });
     });
-    // the white sheen over the film: bright at the top of the letters, gone by the bottom
-    const sheen = el("linearGradient", { id: "tb-sheen", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(L[0].y0 - fs * .1), x2: fs * .12, y2: r2(base) }, defs);
-    el("stop", { offset: "0", class: "sn1" }, sheen);
-    el("stop", { offset: "1", class: "sn2" }, sheen);
-        // rim and glow come from the letter's filled shape, not its outline: a glyph like Fredoka's "b" is drawn as
-    // overlapping pieces, and outlining them showed a seam inside the letter (2026-11-25, the user). So: the band
-    // just inside the edge = the letter minus the letter shrunk (feMorphology erode).
-    const band = (id, w, blur) => {
-      const f = el("filter", { id, x: "-10%", y: "-10%", width: "120%", height: "120%" }, defs);
+    const filter = (name, parts) => {
+      const f = el("filter", { id: id + name, filterUnits: "userSpaceOnUse", ...box2 }, defs);
+      parts(f);
+      return f;
+    };
+    // the band just inside the letter's edge = the letter minus the letter shrunk (filled shapes, no seams)
+    const band = (name, w, blur) => filter(name, (f) => {
       el("feMorphology", { in: "SourceGraphic", operator: "erode", radius: r2(w), result: "e" }, f);
       el("feComposite", { in: "SourceGraphic", in2: "e", operator: "out", result: "b" }, f);
       if (blur) {
         el("feGaussianBlur", { in: "b", stdDeviation: r2(blur), result: "bb" }, f);
         el("feComposite", { in: "bb", in2: "SourceAlpha", operator: "in" }, f);
       }
+    });
+    const blurF = (name, s) => filter(name, (f) => el("feGaussianBlur", { stdDeviation: r2(s) }, f));
+    const erodeF = (name, r) => filter(name, (f) => el("feMorphology", { operator: "erode", radius: r2(r) }, f));
+    // white marks' shape: the letters minus the letters moved by (dx, dy); inset = shrink both first (marks inside)
+    const crescent = (name, dx, dy, inset) => {
+      const m = el("mask", { id: id + name, maskUnits: "userSpaceOnUse", ...box2 }, defs);
+      const a = el("g", inset ? { filter: U("er") } : {}, m); word(a, { fill: "#fff" });
+      const c = el("g", inset ? { filter: U("er") } : {}, m); word(c, { fill: "#000", transform: `translate(${r2(dx)} ${r2(dy)})` });
     };
-    band("tb-rimf", Math.max(1, fs * .032));
-    band("tb-glowf", fs * .07, fs * .035);
-    el("filter", { id: "tb-soft", x: "-10%", y: "-10%", width: "120%", height: "120%" }, defs)
-      .appendChild(el("feGaussianBlur", { stdDeviation: r2(Math.max(.35, fs * .009)) }));
-    // the white marks' shape: the letters minus the letters moved by (dx, dy) = a thin crescent along one side
-    const crescent = (id, dx, dy) => {
-      const m = el("mask", { id, maskUnits: "userSpaceOnUse", ...box2 }, defs);
-      word(m, { fill: "#fff" });
-      word(m, { fill: "#000", transform: `translate(${r2(dx)} ${r2(dy)})` });
-    };
-    crescent("tb-mtl", fs * .045, fs * .06);      // top-left edges
-    crescent("tb-mbr", -fs * .035, -fs * .045);   // bottom-right edges
-    // where each letter's marks are strong: a white spot at its top left / bottom right, fading out
-    const spot = (id, at, a) => {
-      const g = el("radialGradient", { id, cx: at[0], cy: at[1], r: at[2] }, defs);
+    const spot = (name, at, a) => {
+      const g = el("radialGradient", { id: id + name, cx: at[0], cy: at[1], r: at[2] }, defs);
       el("stop", { offset: "0", class: a + "1" }, g);
       el("stop", { offset: ".55", class: a + "2" }, g);
       el("stop", { offset: "1", class: a + "3" }, g);
     };
-    spot("tb-tl", [".22", ".18", ".85"], "hi");
-    spot("tb-br", [".82", ".88", ".5"], "lo");
-
-    // 1. film (+ sheen)
-    const film = el("g", { class: "tb-film" }, svg);
-    word(film).forEach((e, n) => e.setAttribute("fill", `url(#tb-g${n})`));
-    el("g", { class: "tb-sheen", fill: "url(#tb-sheen)" }, svg); word(svg.lastChild);
-    // 2. inner glow, 3. rim (the filled letters through the band filters above)
-    [["tb-glow", "tb-glowf"], ["tb-rim", "tb-rimf"]].forEach(([cls, f]) => {
-      const g = el("g", { class: cls, filter: `url(#${f})` }, svg);
-      word(g).forEach((e, n) => e.setAttribute("fill", `url(#tb-g${n})`));
-    });
-    // 4. white marks
-    [["tb-mtl", "tb-tl"], ["tb-mbr", "tb-br"]].forEach(([mask, fill]) => {
-      const g = el("g", { mask: `url(#${mask})`, filter: "url(#tb-soft)" }, svg);
+    const marks = (mask, fill, cls) => {
+      const g = el("g", { mask: U(mask), filter: U("soft"), class: cls || "" }, svg);
+      L.forEach((t) => el("rect", { x: r2(t.x0), y: r2(t.y0), width: r2(t.x1 - t.x0), height: r2(t.y1 - t.y0), fill: U(fill) }, g));
+    };
+    const layer = (cls, fill, attrs) => {
+      const g = el("g", Object.assign({ class: cls }, attrs || {}), svg);
+      word(g).forEach((e, n) => e.setAttribute("fill", fill(n)));
+      return g;
+    };
+    const glints = (cls, tx, ty, r) => {
+      const g = el("g", { class: cls }, svg);
       L.forEach((t) => {
-        const w = t.x1 - t.x0, h = t.y1 - t.y0;
-        el("rect", { x: r2(t.x0), y: r2(t.y0), width: r2(w), height: r2(h), fill: `url(#${fill})` }, g);
+        const p = glintAt(t, font, fs, tx, ty, r * 2.1);
+        if (p) el("ellipse", { cx: r2(p[0]), cy: r2(p[1]), rx: r2(r), ry: r2(r * .82), transform: `rotate(-35 ${r2(p[0])} ${r2(p[1])})` }, g);
       });
-    });
+    };
+    blurF("soft", Math.max(.35, fs * .009));
+
+    if (style === "jelly") {
+      blurF("sh", fs * .045);
+      erodeF("er", fs * .05);
+      band("rim", Math.max(1, fs * .03));
+      band("glow", fs * .08, fs * .04);
+      crescent("top", 0, fs * .15, true);              // gloss band inside the top edges
+      crescent("bot", 0, -fs * .07, false);            // the shade along the bottom edges
+      const gl = el("linearGradient", { id: id + "gl", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el("stop", { offset: "0", class: "gl1" }, gl); el("stop", { offset: "1", class: "gl2" }, gl);
+      layer("tj-shadow", (n) => U("d" + n), { filter: U("sh"), transform: `translate(0 ${r2(fs * .055)})` });
+      layer("tj-body", (n) => U("g" + n));
+      layer("tj-glow", () => "#fff", { filter: U("glow") });
+      const sh = el("g", { mask: U("bot"), filter: U("soft"), class: "tj-shade" }, svg);
+      L.forEach((t) => el("rect", { x: r2(t.x0), y: r2(t.y0), width: r2(t.x1 - t.x0), height: r2(t.y1 - t.y0), fill: "#000" }, sh));
+      const gg = el("g", { mask: U("top"), filter: U("soft"), class: "tj-gloss" }, svg);
+      L.forEach((t) => el("rect", { x: r2(t.x0), y: r2(t.y0), width: r2(t.x1 - t.x0), height: r2((t.y1 - t.y0) * .75), fill: U("gl") }, gg));
+      layer("tj-rim", (n) => U("d" + n), { filter: U("rim") });
+      glints("tj-glint", .26, .2, fs * .036);
+    } else if (style === "glass") {
+      blurF("sh", fs * .05);
+      erodeF("er", fs * .045);
+      band("rim", Math.max(1, fs * .036));
+      band("glow", fs * .085, fs * .04);
+      crescent("mtl", fs * .05, fs * .065, true);       // inside the top-left edges
+      crescent("mbr", -fs * .04, -fs * .05, true);      // inside the bottom-right edges
+      spot("tl", [".22", ".18", ".85"], "hi");
+      spot("br", [".82", ".88", ".5"], "lo");
+      // a faint rainbow over the whole word, as on a real soap film
+      const ir = el("linearGradient", { id: id + "ir", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(L[0].y0), x2: r2(W), y2: r2(base) }, defs);
+      ["ir1", "ir2", "ir3", "ir4", "ir5"].forEach((c, i) => el("stop", { offset: String(i / 4), class: c }, ir));
+      layer("tg-shadow", (n) => U("d" + n), { filter: U("sh"), transform: `translate(0 ${r2(fs * .04)})` });
+      layer("tg-film", (n) => U("g" + n));
+      el("g", { class: "tg-iris", fill: U("ir"), filter: U("er") }, svg); word(svg.lastChild);
+      layer("tg-glow", (n) => U("g" + n), { filter: U("glow") });
+      layer("tg-rim", (n) => U("d" + n), { filter: U("rim") });
+      marks("mtl", "tl");
+      marks("mbr", "br");
+      glints("tg-glint", .3, .22, fs * .03);
+    } else {
+      // "soap" (2026-11-25)
+      const sheen = el("linearGradient", { id: id + "sheen", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(L[0].y0 - fs * .1), x2: fs * .12, y2: r2(base) }, defs);
+      el("stop", { offset: "0", class: "sn1" }, sheen);
+      el("stop", { offset: "1", class: "sn2" }, sheen);
+      band("rimf", Math.max(1, fs * .032));
+      band("glowf", fs * .07, fs * .035);
+      crescent("mtl", fs * .045, fs * .06);
+      crescent("mbr", -fs * .035, -fs * .045);
+      spot("tl", [".22", ".18", ".85"], "hi");
+      spot("br", [".82", ".88", ".5"], "lo");
+      layer("tb-film", (n) => U("g" + n));
+      el("g", { class: "tb-sheen", fill: U("sheen") }, svg); word(svg.lastChild);
+      layer("tb-glow", (n) => U("g" + n), { filter: U("glowf") });
+      layer("tb-rim", (n) => U("g" + n), { filter: U("rimf") });
+      marks("mtl", "tl");
+      marks("mbr", "br");
+    }
 
     b.appendChild(svg);
     document.documentElement.classList.add("tb-on");
   }
 
-  if (b) {
-    try { build(); } catch (e) {}
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { build(true); } catch (e) {} });
-    let t = 0;
-    window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { try { build(); } catch (e) {} }, 120); });
-  }
-  return { build };
+  const all = () => document.querySelectorAll(".brand-name b");
+  const run = (force) => all().forEach((b) => { try { build(b, force); } catch (e) {} });
+  run();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => run(true));
+  let t = 0;
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => run(), 120); });
+  return { build: (force) => run(force) };
 })();
 
 /* 10-menu.js — the menu: greeting, "My level" and category filters, the EN / PT switch, the game cards (from
@@ -1925,7 +2024,7 @@ function cardHTML(g, i) {
   }).join("");
   const lv = `<span class="lv">${esc(levelLabel(g))}</span>`;
   const last = playedLabel(g);
-  return `<a class="card" href="games/${g.id}.html" data-id="${g.id}" style="--h:${g.hue};--i:${i}" aria-label="${esc(g.title)}: ${esc(g.en)}">
+  return `<a class="card" href="games/${g.id}.html" data-id="${g.id}" style="--h:${g.hue}" aria-label="${esc(g.title)}: ${esc(g.en)}">
   <span class="card-art" aria-hidden="true">${bubbles}</span>
   <span class="card-go" aria-hidden="true">${ICON_PLAY}</span>
   <span class="card-body">
@@ -1997,7 +2096,8 @@ function renderGames() {
         if (!c) { grid.insertBefore(nc, pc ? pc.nextSibling : grid.firstChild); pc = nc; return; }
         oldCards.delete(nc.dataset.id);
         pc = c;
-        c.style.setProperty("--i", nc.style.getPropertyValue("--i"));
+        // (no style written on a staying card: 2026-11-28, an unused --i rewritten on every one made the browser
+        // restyle all their insides on each level change, ~3x the work; a level tap froze a Galaxy A26)
         const ob = c.querySelector(".card-body"), nb = nc.querySelector(".card-body");
         if (ob.innerHTML !== nb.innerHTML) ob.replaceWith(nb);
       });
@@ -2075,6 +2175,10 @@ function slideDone() {
   const w = slideWaiters; slideWaiters = []; w.forEach((f) => f());
 }
 function afterSlide(f) { if (root.classList.contains("eb-arrive")) slideWaiters.push(f); else f(); }
+// The sound engine (an AudioContext) takes 0.1-0.25 s to make on a PC, more on a phone: made on the first tap, it
+// froze that tap (2026-11-28, a level tap on a Galaxy A26). So it is made while the menu sits idle after the slide;
+// it starts paused (no tap yet) and the first tap only wakes it (02-sound.js unlockAudio).
+afterSlide(() => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { try { ctx(); } catch (e) {} }, { timeout: 2000 }));
 dockEl.addEventListener("animationend", (e) => { if (e.animationName === "eb-dock-in") slideDone(); });
 // in case the slide never runs (reduced motion) or never ends: 1.5 s after load, and after each restore
 setTimeout(slideDone, 2200);              // (font wait up to 0.7 s + slide 0.48 s)
@@ -2324,9 +2428,18 @@ window.addEventListener("beforeinstallprompt", (e) => {
   installEvent = e;
   if (!standalone) installBtn.hidden = false;
 });
-if (isIOS && !standalone) installBtn.hidden = false;     // no install prompt on iPhone: the button shows how
+// The browser, for the Install button and the tour's Install step (2026-11-28, the user: a student on Opera saw no
+// Install button). Only Chrome, Edge and Samsung Internet hand the page an install prompt (beforeinstallprompt);
+// iPhone, and Opera / Firefox on Android, can still install from their own menu, so there the button shows anyway
+// and opens the tour's steps for that browser. On computers Opera / Firefox can't install: no button.
+const UA = navigator.userAgent, isAndroid = /android/i.test(UA);
+const BROWSER = isIOS ? "ios" : !isAndroid ? "computer"
+  : /OPR\/|OPT\/|Opera/i.test(UA) ? "opera" : /Firefox\//i.test(UA) ? "firefox"
+  : /SamsungBrowser/i.test(UA) ? "samsung" : "chrome";
+const manualInstall = BROWSER === "ios" || BROWSER === "opera" || BROWSER === "firefox";
+if (manualInstall && !standalone) installBtn.hidden = false;     // no install prompt here: the button shows how
 installBtn.addEventListener("click", async () => {
-  if (!installEvent) { startTour("install"); return; }   // iPhone: the tour's Install step shows how
+  if (!installEvent) { startTour("install"); return; }   // iPhone, Opera, Firefox: the tour's Install step shows how
   installEvent.prompt();
   const choice = await installEvent.userChoice.catch(() => null);
   installEvent = null;
@@ -2348,6 +2461,25 @@ window.addEventListener("appinstalled", () => {
 const K = (t) => `<span class="key">${t}</span>`;
 // The games' "Games" button: on phones (≤640 px, as in game-foot.html) it shows only its house icon, so the tour does too.
 const HOME_KEY = `<span class="key key-home"><span class="kh-t">Games</span><svg class="kh-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Games"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.4V19a1 1 0 0 0 1 1h3.6v-5.2h2.8V20H17a1 1 0 0 0 1-1V9.4"/></svg></span>`;
+// The tour's Install steps for the visitor's own browser (BROWSER above); a computer also gets the phones' steps.
+const PHONE_STEPS = {
+  ios: [`<b>iPhone / iPad:</b> Share ${K("⬆")} → ${K("Add to Home Screen")}.`,
+    `<b>iPhone / iPad:</b> Compartilhar ${K("⬆")} → ${K("Adicionar à Tela de Início")}.`],
+  chrome: [`<b>Android (Chrome):</b> menu ${K("⋮")} → ${K("Install app")} or ${K("Add to Home screen")}.`,
+    `<b>Android (Chrome):</b> menu ${K("⋮")} → ${K("Instalar app")} ou ${K("Adicionar à tela inicial")}.`],
+  opera: [`<b>Opera:</b> menu ${K("⋮")} → ${K("Home screen")} (or ${K("Add to…")} → ${K("Home screen")}).`,
+    `<b>Opera:</b> menu ${K("⋮")} → ${K("Tela inicial")} (ou ${K("Adicionar a…")} → ${K("Tela inicial")}).`],
+  firefox: [`<b>Firefox:</b> menu ${K("⋮")} → ${K("Install")} or ${K("Add to Home screen")}.`,
+    `<b>Firefox:</b> menu ${K("⋮")} → ${K("Instalar")} ou ${K("Adicionar à tela inicial")}.`],
+  samsung: [`<b>Samsung Internet:</b> menu ${K("≡")} → ${K("Add page to")} → ${K("Home screen")}.`,
+    `<b>Samsung Internet:</b> menu ${K("≡")} → ${K("Adicionar página a")} → ${K("Tela inicial")}.`]
+};
+function installSteps() {
+  if (BROWSER !== "computer") return both(...PHONE_STEPS[BROWSER]);
+  return both(`<b>On a computer:</b> in Chrome or Edge, the install icon at the right of the address bar. Other browsers can't install it on a computer: just use it here.`,
+      `<b>No computador:</b> no Chrome ou no Edge, o ícone de instalar à direita da barra de endereço. Outros navegadores não instalam no computador: é só usar aqui mesmo.`)
+    + `<p class="tour-sub">${both(...PHONE_STEPS.chrome)}<br>${both(...PHONE_STEPS.ios)}</p>`;
+}
 const TOUR = [
   { id: "hello",
     t: ["English, made for Brazilians", "Inglês feito para brasileiros"],
@@ -2392,10 +2524,10 @@ const TOUR = [
       : (installEvent
         ? both(`Tap ${K("Install the app")} and English Bubbles opens from your home screen, like any app.`,
           `Toque em ${K("Instalar o app")} e o English Bubbles abre pela tela inicial, como qualquer app.`)
-        : both(`<b>Android (Chrome):</b> menu ${K("⋮")} → ${K("Install app")} or ${K("Add to Home screen")}.`,
-          `<b>Android (Chrome):</b> menu ${K("⋮")} → ${K("Instalar app")} ou ${K("Adicionar à tela inicial")}.`))
-        + `<p class="tour-sub">${both(`<b>iPhone / iPad (Safari):</b> Share ${K("⬆")} → ${K("Add to Home Screen")}.`,
-          `<b>iPhone / iPad (Safari):</b> Compartilhar ${K("⬆")} → ${K("Adicionar à Tela de Início")}.`)}</p>` },
+        : installSteps())
+        // installing is optional (2026-11-28, the user)
+        + `<p class="tour-sub">${both(`Optional: every game also works right here in the browser, with nothing to install.`,
+          `É opcional: todos os jogos também funcionam aqui no navegador, sem instalar nada.`)}</p>` },
   { t: ["Offline and sound", "Sem internet e som"],
     x: () => both(`After the first visit, every game works without internet. No sound? Turn the volume up and check that your phone has an English voice (Settings → Language → Text-to-speech). On an iPhone, also check that Silent mode is off.`,
       `Depois da primeira visita, todos os jogos funcionam sem internet. Sem som? Aumente o volume e veja se o celular tem uma voz em inglês (Configurações → Idioma → Conversão de texto em voz). No iPhone, veja também se o modo silencioso está desligado.`) },
@@ -2933,7 +3065,8 @@ document.addEventListener("keydown", (e) => {
      "on" / "off"  chosen in Help (the menu's tour): never changed by the check again
    THE CHECK: 3 s after a page opens (the header has landed), the frames of 4 s are timed while the page is on screen.
    Slow = under 35 frames a second or 8+ frames over 50 ms. One slow check is not enough (a page can stutter while it
-   settles): a second check 6 s later must agree. No frames (a hidden tab) = no decision.
+   settles): a second check 6 s later must agree. No frames (a hidden tab) = no decision. Also THE TAP CHECK (below):
+   two taps that took 0.4 s+ to show on screen also switch it on.
    ON: html.eb-lite (lite.css), and every endlessly repeating decorative animation is paused (hints keep running) (checked every 1.5 s, as pages add
    elements). window.ebLite = {on(), set(true / false)} for the Help switch. Visitor stats: "Light mode" {how}. */
 (function () {
@@ -2955,14 +3088,53 @@ document.addEventListener("keydown", (e) => {
   // 20 games' endless animations are float, spin, bob (decoration, paused) and those two hints.
   var HINT = /blink|ping|pulse|nudge|hint/i;
   var paused = [], timer = 0;
+  // AT REST (2026-11-28, the user: a matching round's still bubbles sat at odd heights): a floating bubble is not left
+  // wherever its drift was, but moved back to where the drift starts (every float / bob in the 20 games starts at
+  // 0 0, its resting place). The film's turn (spin) only changes the shine, so it stays where it was (each bubble different).
+  function rest(a, t) {
+    if (/spin/i.test(a.animationName || "")) return;
+    var d = t.duration, dl = t.delay || 0;
+    if (typeof d !== "number" || !(d > 0)) return;
+    var n = Math.max(0, Math.ceil(-dl / d)), dir = t.direction || "normal";
+    if (dir === "alternate" && n % 2) n++;                      // even turns run forwards: they start at rest
+    if (dir === "alternate-reverse" && !(n % 2)) n++;
+    try { a.currentTime = dl + n * d + (dir === "reverse" ? d - 1 : 0); } catch (e) {}
+  }
   function calm() {
     if (!root.classList.contains("eb-lite") || document.hidden || !document.getAnimations) return;
     try {
       document.getAnimations().forEach(function (a) {
         var t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
-        if (t && t.iterations === Infinity && a.playState === "running" && !HINT.test(a.animationName || "")) { a.pause(); paused.push(a); }
+        if (t && t.iterations === Infinity && a.playState === "running" && !HINT.test(a.animationName || "")) { a.pause(); rest(a, t); paused.push(a); }
       });
     } catch (e) {}
+  }
+  // MATCHING ROUNDS LINED UP (2026-11-28, the user): the two columns of a matching board (.mcol, five games) stack
+  // their bubbles independently, so a two-line meaning pushed the rest of its column out of step. In light mode row i
+  // on the left and row i on the right get the same height (the taller one's), the bubbles centred in it (lite.css).
+  function align() {
+    var boards = document.querySelectorAll(".mboard");
+    for (var b = 0; b < boards.length; b++) {
+      var cols = boards[b].querySelectorAll(".mcol");
+      if (cols.length !== 2) continue;
+      var L = cols[0].querySelectorAll(":scope > .mslot"), R = cols[1].querySelectorAll(":scope > .mslot"), i, all = [];
+      for (i = 0; i < L.length; i++) all.push(L[i]);
+      for (i = 0; i < R.length; i++) all.push(R[i]);
+      all.forEach(function (s) { s.style.minHeight = ""; });
+      if (cols[0].offsetWidth > boards[b].offsetWidth * .8) continue;   // columns stacked one above the other: nothing to line up
+      var hL = [], hR = [];
+      for (i = 0; i < L.length; i++) hL.push(L[i].offsetHeight);
+      for (i = 0; i < R.length; i++) hR.push(R[i].offsetHeight);
+      for (i = 0; i < Math.min(L.length, R.length); i++) {
+        var h = Math.max(hL[i], hR[i]);
+        if (hL[i] < h) L[i].style.minHeight = h + "px";
+        if (hR[i] < h) R[i].style.minHeight = h + "px";
+      }
+    }
+  }
+  function unalign() {
+    var s = document.querySelectorAll(".mboard .mslot");
+    for (var i = 0; i < s.length; i++) s[i].style.minHeight = "";
   }
   // SOLID PANELS (2026-11-27, the user: a game's Guide was hard to read): without the blur, a see-through panel shows
   // the game behind its text. Every element styled with a backdrop-filter (found in the page's style sheets) gets its
@@ -3021,7 +3193,9 @@ document.addEventListener("keydown", (e) => {
     }
   }
   // at most one pass every 60 ms (games change classes all the time while a bubble moves)
-  function queue() { if (!queued) queued = setTimeout(solid, 60); }
+  function pass() { solid(); if (root.classList.contains("eb-lite")) { align(); calm(); } }
+  function queue() { if (!queued) queued = setTimeout(pass, 60); }
+  window.addEventListener("resize", queue);
   var mo2 = null;
   function watch(on) {
     if (mo) { mo.disconnect(); mo2.disconnect(); mo = mo2 = null; }
@@ -3038,10 +3212,10 @@ document.addEventListener("keydown", (e) => {
     clearInterval(timer);
     if (on) {
       calm(); timer = setInterval(calm, 1500);
-      if (document.body) solid(); else document.addEventListener("DOMContentLoaded", solid);
+      if (document.body) pass(); else document.addEventListener("DOMContentLoaded", pass);
       watch(true);
     } else {
-      watch(false); unsolid();
+      watch(false); unsolid(); unalign();
       paused.forEach(function (a) { try { if (a.playState === "paused") a.play(); } catch (e) {} });
       paused = [];
     }
@@ -3101,10 +3275,33 @@ document.addEventListener("keydown", (e) => {
     }, 3000);
   }
 
+  // THE TAP CHECK (2026-11-28, the user: a Galaxy A26 passed the check above, on the still page, then a level tap
+  // froze): the browser reports how long each tap took until the screen showed its result (Event Timing; Chrome,
+  // Edge, Samsung Internet, Opera). Two taps on a page that took 0.4 s or more = slow: light mode on, as the check.
+  var TAP_SLOW = 400, TAP_N = 2;
+  function tapCheck() {
+    var types = window.PerformanceObserver && PerformanceObserver.supportedEntryTypes;
+    if (!types || types.indexOf("event") < 0) return;
+    var seen = {}, n = 0, po;
+    try {
+      po = new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (e) {
+          if (!e.interactionId || seen[e.interactionId] || e.duration < TAP_SLOW) return;
+          seen[e.interactionId] = 1;
+          var v = val();
+          if (v === "auto" || v === "on" || v === "off") { po.disconnect(); return; }
+          if (++n >= TAP_N) { po.disconnect(); A.set(KEY, "auto"); apply(true); note(); stat("auto (slow taps)"); }
+        });
+      });
+      po.observe({ type: "event", durationThreshold: 104, buffered: true });
+    } catch (e) {}
+  }
+
   apply(isOn());
   document.addEventListener("visibilitychange", function () { if (!document.hidden) calm(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) apply(isOn()); });
   if (!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches) check();   // reduced motion: already calm
+  if (!/^(auto|on|off)$/.test(val())) tapCheck();   // with reduced motion too: the blur is still drawn
 })();
 
 </script>

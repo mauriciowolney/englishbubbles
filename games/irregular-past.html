@@ -181,6 +181,8 @@ html.eb-leaving body { opacity: 0; transition: opacity .22s ease-in; pointer-eve
    repeating animation (floating, the turning film). One-off animations (feedback, windows) and sounds stay. */
 html.eb-lite .sky { display: none !important; }
 html.eb-lite *, html.eb-lite *::before, html.eb-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* matching rounds: lite.js gives row i of both columns the same height; each bubble sits in the middle of its row */
+html.eb-lite .mboard .mcol > .mslot { align-items: center; }
 /* (the menu's own light-mode rules, for its cards and hero bubbles, are in src/css/30-cards.css) */
 
 /* the note shown once when light mode turns itself on */
@@ -4778,7 +4780,8 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
      "on" / "off"  chosen in Help (the menu's tour): never changed by the check again
    THE CHECK: 3 s after a page opens (the header has landed), the frames of 4 s are timed while the page is on screen.
    Slow = under 35 frames a second or 8+ frames over 50 ms. One slow check is not enough (a page can stutter while it
-   settles): a second check 6 s later must agree. No frames (a hidden tab) = no decision.
+   settles): a second check 6 s later must agree. No frames (a hidden tab) = no decision. Also THE TAP CHECK (below):
+   two taps that took 0.4 s+ to show on screen also switch it on.
    ON: html.eb-lite (lite.css), and every endlessly repeating decorative animation is paused (hints keep running) (checked every 1.5 s, as pages add
    elements). window.ebLite = {on(), set(true / false)} for the Help switch. Visitor stats: "Light mode" {how}. */
 (function () {
@@ -4800,14 +4803,53 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
   // 20 games' endless animations are float, spin, bob (decoration, paused) and those two hints.
   var HINT = /blink|ping|pulse|nudge|hint/i;
   var paused = [], timer = 0;
+  // AT REST (2026-11-28, the user: a matching round's still bubbles sat at odd heights): a floating bubble is not left
+  // wherever its drift was, but moved back to where the drift starts (every float / bob in the 20 games starts at
+  // 0 0, its resting place). The film's turn (spin) only changes the shine, so it stays where it was (each bubble different).
+  function rest(a, t) {
+    if (/spin/i.test(a.animationName || "")) return;
+    var d = t.duration, dl = t.delay || 0;
+    if (typeof d !== "number" || !(d > 0)) return;
+    var n = Math.max(0, Math.ceil(-dl / d)), dir = t.direction || "normal";
+    if (dir === "alternate" && n % 2) n++;                      // even turns run forwards: they start at rest
+    if (dir === "alternate-reverse" && !(n % 2)) n++;
+    try { a.currentTime = dl + n * d + (dir === "reverse" ? d - 1 : 0); } catch (e) {}
+  }
   function calm() {
     if (!root.classList.contains("eb-lite") || document.hidden || !document.getAnimations) return;
     try {
       document.getAnimations().forEach(function (a) {
         var t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
-        if (t && t.iterations === Infinity && a.playState === "running" && !HINT.test(a.animationName || "")) { a.pause(); paused.push(a); }
+        if (t && t.iterations === Infinity && a.playState === "running" && !HINT.test(a.animationName || "")) { a.pause(); rest(a, t); paused.push(a); }
       });
     } catch (e) {}
+  }
+  // MATCHING ROUNDS LINED UP (2026-11-28, the user): the two columns of a matching board (.mcol, five games) stack
+  // their bubbles independently, so a two-line meaning pushed the rest of its column out of step. In light mode row i
+  // on the left and row i on the right get the same height (the taller one's), the bubbles centred in it (lite.css).
+  function align() {
+    var boards = document.querySelectorAll(".mboard");
+    for (var b = 0; b < boards.length; b++) {
+      var cols = boards[b].querySelectorAll(".mcol");
+      if (cols.length !== 2) continue;
+      var L = cols[0].querySelectorAll(":scope > .mslot"), R = cols[1].querySelectorAll(":scope > .mslot"), i, all = [];
+      for (i = 0; i < L.length; i++) all.push(L[i]);
+      for (i = 0; i < R.length; i++) all.push(R[i]);
+      all.forEach(function (s) { s.style.minHeight = ""; });
+      if (cols[0].offsetWidth > boards[b].offsetWidth * .8) continue;   // columns stacked one above the other: nothing to line up
+      var hL = [], hR = [];
+      for (i = 0; i < L.length; i++) hL.push(L[i].offsetHeight);
+      for (i = 0; i < R.length; i++) hR.push(R[i].offsetHeight);
+      for (i = 0; i < Math.min(L.length, R.length); i++) {
+        var h = Math.max(hL[i], hR[i]);
+        if (hL[i] < h) L[i].style.minHeight = h + "px";
+        if (hR[i] < h) R[i].style.minHeight = h + "px";
+      }
+    }
+  }
+  function unalign() {
+    var s = document.querySelectorAll(".mboard .mslot");
+    for (var i = 0; i < s.length; i++) s[i].style.minHeight = "";
   }
   // SOLID PANELS (2026-11-27, the user: a game's Guide was hard to read): without the blur, a see-through panel shows
   // the game behind its text. Every element styled with a backdrop-filter (found in the page's style sheets) gets its
@@ -4866,7 +4908,9 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
     }
   }
   // at most one pass every 60 ms (games change classes all the time while a bubble moves)
-  function queue() { if (!queued) queued = setTimeout(solid, 60); }
+  function pass() { solid(); if (root.classList.contains("eb-lite")) { align(); calm(); } }
+  function queue() { if (!queued) queued = setTimeout(pass, 60); }
+  window.addEventListener("resize", queue);
   var mo2 = null;
   function watch(on) {
     if (mo) { mo.disconnect(); mo2.disconnect(); mo = mo2 = null; }
@@ -4883,10 +4927,10 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
     clearInterval(timer);
     if (on) {
       calm(); timer = setInterval(calm, 1500);
-      if (document.body) solid(); else document.addEventListener("DOMContentLoaded", solid);
+      if (document.body) pass(); else document.addEventListener("DOMContentLoaded", pass);
       watch(true);
     } else {
-      watch(false); unsolid();
+      watch(false); unsolid(); unalign();
       paused.forEach(function (a) { try { if (a.playState === "paused") a.play(); } catch (e) {} });
       paused = [];
     }
@@ -4946,10 +4990,33 @@ html.ebd-open { overflow: hidden; overscroll-behavior: none; }
     }, 3000);
   }
 
+  // THE TAP CHECK (2026-11-28, the user: a Galaxy A26 passed the check above, on the still page, then a level tap
+  // froze): the browser reports how long each tap took until the screen showed its result (Event Timing; Chrome,
+  // Edge, Samsung Internet, Opera). Two taps on a page that took 0.4 s or more = slow: light mode on, as the check.
+  var TAP_SLOW = 400, TAP_N = 2;
+  function tapCheck() {
+    var types = window.PerformanceObserver && PerformanceObserver.supportedEntryTypes;
+    if (!types || types.indexOf("event") < 0) return;
+    var seen = {}, n = 0, po;
+    try {
+      po = new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (e) {
+          if (!e.interactionId || seen[e.interactionId] || e.duration < TAP_SLOW) return;
+          seen[e.interactionId] = 1;
+          var v = val();
+          if (v === "auto" || v === "on" || v === "off") { po.disconnect(); return; }
+          if (++n >= TAP_N) { po.disconnect(); A.set(KEY, "auto"); apply(true); note(); stat("auto (slow taps)"); }
+        });
+      });
+      po.observe({ type: "event", durationThreshold: 104, buffered: true });
+    } catch (e) {}
+  }
+
   apply(isOn());
   document.addEventListener("visibilitychange", function () { if (!document.hidden) calm(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) apply(isOn()); });
   if (!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches) check();   // reduced motion: already calm
+  if (!/^(auto|on|off)$/.test(val())) tapCheck();   // with reduced motion too: the blur is still drawn
 })();
 </script>
 
