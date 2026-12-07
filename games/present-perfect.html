@@ -883,6 +883,14 @@ div.score:hover { transform: none; }
 .rv-top .pick-badge, .ex-pt .pick-badge, .gd-ex .pick-badge { font-size: .68rem; }
 #trbtn[aria-pressed="true"] { border-color: var(--underline); }
 .pbtn svg { flex: none; }
+/* the audio doesn't play by itself: after a result, Listen pulses 4 times in step with Next's pulse (same 1.4s cycle,
+   both start with the card; one cycle's delay lets the card scroll into view). From Gerund or Infinitive / Linking Words. */
+#listen.nudge { animation: lnudge 1.4s ease-in-out 1.4s 4; }
+@keyframes lnudge {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 hsla(295,85%,62%,0); }
+  50% { transform: scale(1.07); box-shadow: 0 0 0 6px hsla(295,85%,62%,.35), 0 0 16px hsla(295,85%,62%,.45); border-color: hsl(295,75%,62%); }
+}
+@media (prefers-reduced-motion: reduce) { #listen.nudge { animation-name: lnudgeR; } @keyframes lnudgeR { 50% { box-shadow: 0 0 0 4px hsla(295,85%,62%,.35); border-color: hsl(295,75%,62%); } } }
 
 /* One explanation per verb */
 .exl { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
@@ -2465,10 +2473,10 @@ function showReveal() {
     "</div>" +
     '<div class="rv-act">' + favBtn(t.id) + '<button type="button" class="cta pulse" id="next">' + tx(last ? "results" : "next") + " &rarr;</button></div></div>" +
     '<div class="rv-btns rv-top"><button type="button" class="pbtn" id="trbtn" aria-pressed="false">' + ptBadge() + " " + tx("translation") + "</button>" +
-    '<button type="button" class="pbtn" id="listen">' + ICON_SPK + " " + tx("listen") + "</button></div>" +
+    '<button type="button" class="pbtn nudge" id="listen">' + ICON_SPK + " " + tx("listen") + "</button></div>" +
     '<ol class="exl">' + P.spots.map((sp, i) => exHTML(r, sp, i)).join("") + "</ol>";
   revealEl.hidden = false;
-  $("listen").addEventListener("click", () => speak(textParts(t, P, r.on), $("listen")));
+  $("listen").addEventListener("click", () => { $("listen").classList.remove("nudge"); speak(textParts(t, P, r.on), $("listen")); });
   $("trbtn").addEventListener("click", toggleTranslation);
   $("next").addEventListener("click", nextRound);
   // A short pause first, so the card is seen popping in before the page moves (as in the a / an / the game).

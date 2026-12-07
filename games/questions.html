@@ -653,10 +653,13 @@ div.score:hover { transform: none; }
 /* The question bubble: one slot per word, then "?" */
 .qbox { --h: 330; position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 760px); min-height: 100px;
   padding: 1.55em 1.1em 1.15em; border-radius: 1.8em; color: var(--ink);
-  background: var(--dock-bg); border: 1px solid var(--dock-line);   /* the header's glass; the colour is in the label, slots and rings */
-  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--dock-line); isolation: isolate;   /* the header's glass; the colour is in the label, slots and rings */
   box-shadow: 0 8px 22px var(--shadow);
   transition: box-shadow .3s ease, border-color .3s ease; }
+/* The glass (background + blur) on a layer behind the words, not on the box: a backdrop-filter on the box made it the
+   frame of position: fixed, so a word dragged out of a gap (.w.drag) jumped away from the pointer (2026-11-30). */
+.qbox::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--dock-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
 .qbox.hot { border-color: hsla(var(--h),85%,62%,.9); box-shadow: 0 8px 22px var(--shadow), 0 0 0 5px hsla(var(--h),90%,70%,.24); }
 .qbox.shake { animation: shake .5s ease; }
 .qbox.solved { animation: merge .6s cubic-bezier(.34,1.56,.64,1); border-color: hsla(var(--h),85%,62%,.6); box-shadow: 0 8px 22px var(--shadow), 0 0 0 4px hsla(var(--h),90%,75%,.28); }
@@ -1118,6 +1121,7 @@ body.covered :is(.cloud .w, .b.mb, .spin, .sky span):not(.tour *, .favmodal *) {
 /* The gap is an empty underline (one continuous line) until the answer fills it */
 .gap { display: inline-block; min-width: 3.6em; min-height: 1.2em; padding: 0 .3em; vertical-align: bottom; border-bottom: 3px solid var(--underline); border-radius: 2px; color: var(--underline); }
 .gap.filled { color: hsl(330,72%,var(--lab-l)); animation: tick .5s cubic-bezier(.34,1.56,.64,1); }
+.qz-tr { margin: -8px 0 14px; font-size: .98rem; font-style: italic; opacity: .75; text-wrap: balance; }
 .qz-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .qz-opts .pbtn { font-size: 1rem; font-weight: 600; }
 .qz-opts .pbtn.ok { border-color: hsl(150,60%,48%); background: hsla(150,70%,60%,.18); }
@@ -2096,7 +2100,21 @@ function renderPrompt() {
   promptEl.innerHTML = '<span class="tag">' + tx("tagSay") + "</span>" + badgeHTML() +
     '<div class="ptxt" lang="' + esc(curLang) + '"><p class="pq">' + esc(tr ? tr.q : r.it.q) + "</p>" +
     (tr && tr.a ? '<p class="pa">— ' + esc(tr.a) + "</p>" : "") + "</div>";
+  fitPrompt();
 }
+// A question that wraps into two balanced lines keeps its box at full width, so the text sat left with a gap on the
+// right. The box takes the width of its longest line (question or answer) instead; badge + text stay centred as a group.
+// (From Used To Bubbles, 2026-11-29.)
+function fitPrompt() {
+  const t = promptEl.querySelector(".ptxt"); if (!t) return;
+  t.style.width = "";
+  // Client rects include the stage's rise animation (scale .9): divide it out, or the box ends up too narrow and wraps.
+  const k = t.offsetWidth / (t.getBoundingClientRect().width || t.offsetWidth || 1);
+  const w = Math.max(0, ...[...t.children].flatMap(p => { const rg = document.createRange(); rg.selectNodeContents(p); return [...rg.getClientRects()].map(x => x.width); })) * k;
+  if (w) t.style.width = Math.ceil(w) + 1 + "px";
+}
+window.addEventListener("resize", fitPrompt);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPrompt);   // Fredoka arrives after the first paint
 function renderSlots() {
   const r = G.r;
   qbox.querySelector(".tag").textContent = tx("tagYours");
@@ -3103,7 +3121,7 @@ function showQuiz() {
   stage.hidden = toolsEl.hidden = revealEl.hidden = footEl.hidden = true; $("rtag").hidden = true;
   hintEl.innerHTML = tx("quizAsk");
   $("proglbl").textContent = tx("quizLabel");
-  quizEl.innerHTML = '<p class="qz-s"><span class="gap" id="qzgap"></span> ' + esc(rest) + '?</p><p class="qz-a">— ' + esc(it.a) + '</p><div class="qz-opts">' +
+  quizEl.innerHTML = '<p class="qz-s"><span class="gap" id="qzgap"></span> ' + esc(rest) + '?</p><p class="qz-a">— ' + esc(it.a) + '</p><p class="qz-tr" hidden></p><div class="qz-opts">' +
     opts.map(w => '<button type="button" class="pbtn" data-w="' + esc(w.id) + '">' + esc(cap(w.w)) + "</button>").join("") +
     '</div><p class="qz-why" hidden></p><div class="rv-btns" hidden><button type="button" class="cta pulse" id="qznext">' + tx("next") + " &rarr;</button></div>";
   quizEl.hidden = false; flash(quizEl, "in");
@@ -3114,6 +3132,9 @@ function answerQuiz(btn) {
   quizEl.querySelectorAll(".qz-opts button").forEach(b => { b.disabled = true; if (b.dataset.w === q.wh.id) b.classList.add("ok"); });
   if (q.ok) { G.score++; showScore(); flash(scoreEl, "up"); sndOk(); toastAt(btn, "+1"); } else { btn.classList.add("bad"); sndBad(); }
   const gap = $("qzgap"); gap.textContent = cap(q.wh.w); gap.classList.add("filled");
+  // Once the right word is shown, the translation of the question and its answer appears under them.
+  const tr = trOf(q.it), trEl = quizEl.querySelector(".qz-tr");
+  if (tr) { trEl.innerHTML = esc(tr.q) + (tr.a ? " — " + esc(tr.a) : ""); trEl.hidden = false; }
   const why = quizEl.querySelector(".qz-why");
   why.innerHTML = (q.ok ? tx("quizYes") : tx("quizIts", { w: esc(cap(q.wh.w)) })) + tx("quizAbout", { about: "<b>" + esc(whAbout(q.wh)) + "</b>" });
   why.hidden = false; quizEl.querySelector(".rv-btns").hidden = false;

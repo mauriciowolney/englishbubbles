@@ -2,7 +2,7 @@
    build.py fills in VERSION (a fingerprint of the app), FILES (every file in dist/) and FONTS (the Google Fonts
    stylesheets the games use). A new VERSION = a new copy: phones download it in the background, and the menu
    offers "Update" (or it takes over the next time the app is opened from scratch). */
-const VERSION = "4abb4472e0";
+const VERSION = "46c89bb170";
 const FILES = [
  "./",
  "games/articles.html",
@@ -20,8 +20,11 @@ const FILES = [
  "games/pronouns.html",
  "games/questions.html",
  "games/silent-letters.html",
+ "games/some-any.html",
  "games/stressed-syllables.html",
+ "games/synonyms.html",
  "games/there-or-have.html",
+ "games/used-to.html",
  "games/verb-bubbles.html",
  "games/verb-wheel.html",
  "games/word-families.html",
@@ -36,6 +39,7 @@ const FILES = [
  "icons/game-21.png",
  "icons/game-220.png",
  "icons/game-228.png",
+ "icons/game-240.png",
  "icons/game-250.png",
  "icons/game-287.png",
  "icons/game-30.png",
